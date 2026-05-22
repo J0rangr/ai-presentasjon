@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI i arbeidshverdagen</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #A8BEBA 0%, #4f6764 45%, #1f2c2b 100%);
+      color: white;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(168,190,186,0.28), transparent 25%),
+        radial-gradient(circle at 80% 30%, rgba(95,125,120,0.25), transparent 30%),
+        radial-gradient(circle at 50% 80%, rgba(168,190,186,0.18), transparent 35%);
+      pointer-events: none;
+    }
+
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      display: none;
+      padding: 70px 90px 90px 90px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      animation: fadeSlide 0.5s ease;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      font-size: 5rem;
+      margin-bottom: 10px;
+      line-height: 1.15;
+      max-width: 1600px;
+      background: linear-gradient(to right, #ffffff, #D1DDF7);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-size: 4rem;
+      margin-bottom: 45px;
+      color: white;
+    }
+
+    p {
+      font-size: 1.9rem;
+      line-height: 1.85;
+      max-width: 1400px;
+      color: #e5e7eb;
+    }
+
+    ul {
+      margin-top: 15px;
+      padding-left: 30px;
+      max-width: 1400px;
+    }
+
+    li {
+      font-size: 1.75rem;
+      margin-bottom: 22px;
+      line-height: 1.9;
+      color: #f3f4f6;
+    }
+
+    li::marker {
+      color: #A8BEBA;
+    }
+
+    .small {
+      font-size: 1.2rem;
+      color: #cbd5e1;
+      margin-top: 30px;
+    }
+
+    .slide-number {
+      position: absolute;
+      bottom: 24px;
+      right: 40px;
+      color: rgba(255,255,255,0.5);
+      font-size: 1rem;
+      letter-spacing: 1px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .highlight {
+      color: #A8BEBA;
+      font-weight: 700;
+    }
+
+    .quote {
+      font-size: 2rem;
+      line-height: 1.9;
+      color: white;
+      padding: 42px;
+      margin-top: 35px;
+      max-width: 1400px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      margin-top: 30px;
+      max-width: 1400px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 28px;
+      padding: 42px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      transition: transform 0.25s ease, border 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(168,190,186,0.6);
+    }
+
+    .card h3 {
+      color: white;
+      margin-bottom: 20px;
+      font-size: 1.8rem;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 72px;
+      right: 24px;
+      display: flex;
+      gap: 12px;
+      z-index: 100;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      background: rgba(95,125,120,0.88);
+      backdrop-filter: blur(10px);
+      color: white;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      background: rgba(168,190,186,0.9);
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(168,190,186,0.18);
+      border: 1px solid rgba(168,190,186,0.35);
+      color: #e7efee;
+      margin-bottom: 24px;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .accent-line {
+      width: 120px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(to right, #A8BEBA, #5f7d78);
+      margin: 30px 0;
+    }
+
+    @media (max-width: 1100px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 3.5rem;
+      }
+
+      h2 {
+        font-size: 2.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="slide active">
+    <img src="assets/Seby-Original.png" alt="Seby logo" style="position:absolute; top:28px; left:32px; width:130px; opacity:0.95;">
+    
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:40px; width:100%;">
+      <div style="max-width:760px; position:relative; z-index:2;">
+        <h1 style="white-space:nowrap; font-size:4.4rem; line-height:1.18; margin-bottom:0;">AI i arbeidshverdagen</h1>
+
+        <div class="accent-line" style="margin:8px 0 10px 0;"></div>
+
+        <p style="margin-top:0;">Hvordan jeg bruker AI til læring, analyse og effektivisering</p>
+        <p class="small">FO-Øst ledermøte • 2026</p>
+      </div>
+
+      <img src="assets/AI i arbeidshverdagen.png" alt="AI illustrasjon" style="width:980px; max-width:62vw; object-fit:contain; transform:translate(-120px, 20px); filter:drop-shadow(0 20px 40px rgba(0,0,0,0.18));">
+    </div>
+
+    <div class="accent-line" style="display:none;"> style="margin:8px 0 10px 0;"></div>
+    <div class="slide-number">1 / 9</div>
+  </div>
+
+  <div class="slide">
+    <img src="assets/Seby-Original.png" alt="Seby logo" style="position:absolute; top:28px; left:32px; width:130px; opacity:0.95;">
+    <h2>Hva AI faktisk hjelper meg med</h2>
+
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:50px; margin-top:30px;">
+      <div style="flex:1; min-width:0;">
+
+    <div class="quote">
+      «Jeg bruker AI for å lære raskere, jobbe mer effektivt og forbedre kvaliteten på det jeg leverer.»
+    </div>
+
+    <ul>
+      <li>Lære nye verktøy raskere</li>
+      <li>Finne informasjon raskere</li>
+      <li>Forstå komplekse problemstillinger</li>
+      <li>Redusere repetitive oppgaver</li>
+      <li>Krever fortsatt kvalitetssikring</li>
+    </ul>
+      </div>
+
+      <img src="assets/Hva AI faktisk hjelper meg med.png" alt="Hva AI hjelper med" style="width:1080px; max-width:64vw; object-fit:contain; filter:drop-shadow(0 20px 40px rgba(0,0,0,0.18));">
+    </div>
+
+    <div class="slide-number">2 / 9</div>
+  </div>
+
+  <div class="slide">
+    <img src="assets/assets/Seby-Original.png" alt="Seby logo" style="position:absolute; top:28px; left:32px; width:130px; opacity:0.95;">
+    <h2>Fra idé til løsning</h2>
+
+    <p style="max-width: 1350px; margin-bottom: 35px;">
+      Jeg så et potensial for å automatisere deler av økonomioppfølgingen og redusere manuell punching. Utfordringen var at jeg i praksis ikke kunne Power BI da jeg startet.
+    </p>
+
+    <div class="grid" style="grid-template-columns: 1fr 1fr; align-items: center; gap:50px;">
+      <div class="card">
+        <h3>Utgangspunktet</h3>
+        <ul>
+          <li>Mye manuell punching</li>
+          <li>Risiko for menneskelige feil</li>
+          <li>Vanskelig å få rask oversikt</li>
+          <li>Ønske om mer automatisert oppfølging</li>
+        </ul>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; align-items:center; padding-right:0px;">
+        <img src="assets/PowerBI DAX.png" alt="Power BI meme" onclick='openImageModal("PowerBI DAX.png")' style="width:720px; max-width:42vw; transform:translateX(80px); border-radius:24px; box-shadow:0 20px 50px rgba(0,0,0,0.28); object-fit:contain; cursor:pointer; transition:transform 0.2s ease;">
+      </div>
+
+    </div>
+
+    <div class="slide-number">3 / 9</div>
+  </div>
+
+  <div class="slide">
+    <img src="assets/Seby-Original.png" alt="Seby logo" style="position:absolute; top:28px; left:32px; width:130px; opacity:0.95;">
+    <h2>Hvordan AI gjorde det mulig</h2>
+
+    <p style="margin-bottom: 30px; max-width: 1300px;">
+      AI fungerte i praksis både som læringsplattform, sparringspartner og feilsøkingsverktøy underveis.
+    </p>
+
+    <div class="grid" style="grid-template-columns: 0.9fr 1.1fr; align-items: start; gap:40px;">
+        <div>
+          <div class="card">
+            <h3>Hva AI hjalp meg med</h3>
+            <ul>
+              <li>Lære DAX og filterkontekst</li>
+              <li>Forstå relasjoner og datamodellering</li>
+              <li>Bygge M-kode i Power Query</li>
+              <li>Feilsøke logikk og beregninger</li>
+              <li>Teste og forbedre løsninger mye raskere enn jeg ellers kunne</li>
+            </ul>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start;">
+          <div class="card" style="padding:18px;">
+            <img src="assets/Eksempel på formel.gif" alt="DAX kode" style="width: 100%; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08);">
+          </div>
+
+          <div class="card" style="padding:18px;">
+            <img src="assets/M-kode.gif" alt="M-kode" style="width: 100%; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08);">
+          </div>
+        </div>
+      </div>
+
+    <div class="slide-number">4 / 9</div>
+  </div>
+
+  <div class="slide">
+    <img src="assets/Seby-Original.png" alt="Seby logo" style="position:absolute; top:28px; left:32px; width:130px; opacity:0.95;">
+    <h2>Økonomioppfølging</h2>
+
+    <p style="margin-bottom: 30px; max-width: 1300px;">
+      Resultatet ble en løsning som gir bedre oversikt, mindre manuelt arbeid og mindre risiko for feil.
+    </p>
+
+    <div class="card" style="padding: 20px; max-width: 1450px; margin-top:30px;">
+      <video autoplay loop muted controls style="width: 100%; border-radius: 18px; border: 1px solid rgba(255,255,255,0.08); background:#000;">
+        <source src="assets/Resultat.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <div class="slide-number">5 / 9</div>
+  </div>
+
+  <div class="slide">
+    <img src="assets/Seby-Original.png" alt="Seby logo" style="position:absolute; top:28px; left:32px; width:130px; opacity:0.95;">
+    <h2>AI i anbudsarbeid</h2>
+
+    <div style="display:flex; gap:14px; margin-bottom:30px; flex-wrap:wrap;">
+      <div style="text-align:center;">
+        <button onclick="openMedia('assets/Om prosjektet.mp4')" style="min-width:180px;">Om prosjektet</button>
+      </div>
+
+      <div style="text-align:center;">
+        <button onclick="openMedia('assets/Tidsplan.mp4')" style="min-width:180px;">Tidsplan</button>
+      </div>
+
+      
+
+      <div style="text-align:center;">
+        <button onclick="openMedia('assets/RisikoMuligheter.mp4')" style="min-width:180px;">Risiko/Muligheter</button>
+      </div>
+
+      <div style="text-align:center;">
+        <button onclick="openMedia('assets/Chat-funksjonen til Tilbudsassistenten.mp4')" style="min-width:220px;">Chat-funksjon</button>
+      </div>
+    </div>
+
+    <p style="max-width: 1300px; margin-bottom: 35px;">
+      Jeg har brukt AI aktivt i anbudsarbeid gjennom Veidekkes egenutviklede løsning Tilbudsassistenten.
+    </p>
+
+    <ul>
+      <li>Strukturering av prosesser og arbeidsflyt</li>
+      <li>Forberedelse til møter og presentasjoner</li>
+      <li>Hjelp til formuleringer og dokumentasjon</li>
+      <li>Brukt chat-funksjonen til å tolke tekniske spørsmål fra UE/Leverandør og finne relevante svar i konkurransegrunnlaget</li>
+    </ul>
+
+    
+
+    <div class="grid" style="margin-top: 35px;">
+      <div class="card">
+        <h3>Utfordringen</h3>
+        <ul>
+          <li>Byggherrer strukturerer underlag forskjellig</li>
+          <li>Viktig informasjon ligger ulike steder</li>
+          <li>Krav og leveranser kan være vanskelig å finne</li>
+          <li>Store mengder dokumentasjon må gjennomgås</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Hvordan AI hjelper</h3>
+        <ul>
+          <li>Gir rask oversikt over konkurransegrunnlaget</li>
+          <li>Samler informasjon i fast struktur</li>
+          <li>Finner relevante krav og leveranser</li>
+          <li>Hjelper med å besvare spørsmål fra UE/leverandører</li>
+          <li>Reduserer tid brukt på manuell gjennomgang</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="small">
+      All informasjon kvalitetssikres fortsatt manuelt.
+    </p>
+
+    <div class="slide-number">6 / 9</div>
+  </div>
+
+  <div class="slide">
+    <img src="assets/Seby-Original.png" alt="Seby logo" style="position:absolute; top:28px; left:32px; width:130px; opacity:0.95;">
+    <h2>Kommunikasjon og tekst</h2>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Bruksområder</h3>
+        <ul>
+          <li>E-poster</li>
+          <li>Oppsummeringer</li>
+          <li>Presentasjoner</li>
+          <li>Profesjonalisering av tekst</li>
+          <li>Transkribering og oppsummering av møter i Copilot</li>
+          <li>Bruk av Facilitator-funksjonen i møter</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Copilot i møter</h3>
+        <ul>
+          <li>Automatisk transkribering av møter</li>
+          <li>Generering av møtereferat og oppsummeringer</li>
+          <li>Fanger opp beslutninger, aksjonspunkter og ansvar</li>
+          <li>Facilitator-funksjonen hjelper med struktur og oppfølging under møtet</li>
+          <li>Gjør det enklere å hente opp igjen diskusjoner og avklaringer i etterkant</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="slide-number">7 / 9</div>
+  </div>
+
+  
+
+  <div class="slide">
+    <img src="assets/Seby-Original.png" alt="Seby logo" style="position:absolute; top:28px; left:32px; width:130px; opacity:0.95;">
+    <h2>Viktige refleksjoner</h2>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Det AI er bra på</h3>
+        <ul>
+          <li>Strukturering</li>
+          <li>Tekstforbedring</li>
+          <li>Feilsøking</li>
+          <li>Idémyldring*</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Det man må passe på</h3>
+        <ul>
+          <li>Kan gi feil svar</li>
+          <li>Må kvalitetssikres</li>
+          <li>Krever gode spørsmål</li>
+          <li>Ikke erstatning for fagkompetanse</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="small" style="margin-top: 25px; max-width: 900px; opacity: 0.8;">
+      *AI er ekstremt god på idémyldring. Den er også ekstremt god på å få deg til å tro at alle idéene dine er geniale.
+    </p>
+
+    <div class="slide-number">8 / 9</div>
+  </div>
+
+  <div class="slide">
+    <img src="assets/Seby-Original.png" alt="Seby logo" style="position:absolute; top:28px; left:32px; width:130px; opacity:0.95;">
+    <h2>Avslutning</h2>
+
+    <div class="quote">
+      «Jeg tror ikke AI erstatter fagkompetanse. Men jeg tror det blir stadig vanskeligere å konkurrere uten å bruke det.»
+    </div>
+
+    
+
+    <div class="slide-number">9 / 9</div>
+  </div>
+
+  <div class="slide end-slide">
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%; gap:40px;">
+      <img src="assets/Seby-Original.png" alt="Seby logo" style="width:420px; max-width:70%; opacity:0.98; filter:drop-shadow(0 20px 40px rgba(0,0,0,0.35));">
+
+      <button onclick="exitPresentation()" style="padding:16px 28px; font-size:1.1rem; min-width:240px;">
+        Avslutt fullskjerm
+      </button>
+    </div>
+
+    
+  </div>
+
+  <button id="fullscreenBtn" onclick="toggleFullscreen()" style="position:fixed; top:24px; right:24px; z-index:1000; padding:12px 18px; border:1px solid rgba(255,255,255,0.12); border-radius:12px; background:rgba(95,125,120,0.92); color:white; cursor:pointer; font-size:1rem; box-shadow:0 10px 25px rgba(0,0,0,0.25); backdrop-filter:blur(10px); transition:all 0.2s ease;">
+    Fullskjerm
+  </button>
+
+  <div class="controls" id="mainControls">
+    <button onclick="prevSlide()">← Forrige</button>
+    <button onclick="nextSlide()">Neste →</button>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    let currentSlide = 0;
+
+    function showSlide(index) {
+      slides.forEach(slide => slide.classList.remove('active'));
+      slides[index].classList.add('active');
+
+      const controls = document.getElementById('mainControls');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+      if (slides[index].classList.contains('end-slide')) {
+        controls.style.display = 'none';
+        fullscreenBtn.style.display = 'none';
+      } else {
+        controls.style.display = 'flex';
+        fullscreenBtn.style.display = 'block';
+      }
+    }
+
+    function nextSlide() {
+      currentSlide = (currentSlide + 1) % slides.length;
+      showSlide(currentSlide);
+    }
+
+    function prevSlide() {
+      currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+      showSlide(currentSlide);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        nextSlide();
+      }
+
+      if (e.key === 'ArrowLeft') {
+        prevSlide();
+      }
+
+      if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      }
+    });
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    function exitPresentation() {
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      }
+    }
+
+    function openMedia(src) {
+      const modal = document.getElementById('gifModal');
+      const modalVideo = document.getElementById('modalVideo');
+
+      modal.style.display = 'flex';
+      modalVideo.src = src;
+      modalVideo.load();
+      modalVideo.play();
+
+      setTimeout(() => {
+        modal.classList.add('show');
+      }, 10);
+    }
+
+    function closeGif() {
+      const modal = document.getElementById('gifModal');
+      modal.classList.remove('show');
+
+      setTimeout(() => {
+        modal.style.display = 'none';
+        document.getElementById('modalVideo').pause();
+      }, 250);
+    }
+
+    function openImageModal(src) {
+      const modal = document.getElementById('imageModal');
+      const img = document.getElementById('modalImage');
+
+      img.src = src;
+      modal.style.display = 'flex';
+
+      setTimeout(() => {
+        modal.classList.add('show');
+      }, 10);
+    }
+
+    function closeImageModal() {
+      const modal = document.getElementById('imageModal');
+      modal.classList.remove('show');
+
+      setTimeout(() => {
+        modal.style.display = 'none';
+      }, 250);
+    }
+
+    showSlide(currentSlide);
+  </script>
+
+  <div id="gifModal" onclick="closeGif()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:9999; align-items:center; justify-content:center; padding:40px; backdrop-filter:blur(5px); opacity:0; transition:opacity 0.25s ease;">
+    <video id="modalVideo" autoplay loop muted controls style="width:75%; max-width:1400px; border-radius:22px; box-shadow:0 30px 80px rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.08); transform:scale(0.92); transition:transform 0.25s ease; background:#000;"></video>
+  </div>
+
+  <div id="imageModal" onclick="closeImageModal()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:9999; align-items:center; justify-content:center; padding:40px; backdrop-filter:blur(6px); opacity:0; transition:opacity 0.25s ease;">
+    <img id="modalImage" src="assets/" style="max-width:88vw; max-height:88vh; border-radius:24px; box-shadow:0 30px 80px rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.08); transform:scale(0.92); transition:transform 0.25s ease; background:white;">
+  </div>
+
+  <style>
+    #imageModal.show {
+      opacity: 1 !important;
+    }
+
+    #imageModal.show #modalImage {
+      transform: scale(1);
+    }
+
+    #gifModal.show {
+      opacity: 1 !important;
+    }
+
+    #gifModal.show #modalVideo {
+      transform: scale(1);
+    }
+  </style>
+
+</body>
+</html>
